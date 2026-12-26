@@ -243,7 +243,7 @@ const CATS=[['CEREAL','#c2571f'],['SOUP','#a5262a'],['DRINKS','#1d5fa8'],['SNACK
 // Overhead aisle signs and realistic promotional end-caps.
 for(let ai=0;ai<4;ai++){const ax=-12+ai*6,cat=CATS[ai];mesh(1.9,.08,.14,envSteel,ax,3.1,-3);mesh(1.72,.52,.12,tex("AISLE "+(ai+1)+" / "+cat[0],cat[1],"#fff",420,96),ax,3.43,-3);productDisplay(ax,-9.25,cat[0],cat[1]);productDisplay(ax,3.45,cat[0],cat[1])}
 
-function aisle(i){const x=-12+i*6,[name,col]=CATS[i],label=tex(name,col);sign(name,x,2.9,5.2);body(1.4,2.2,12,x,1.1,-3);mesh(.1,2.2,12,0x6d727a,x,1.1,-3);
+function aisle(i){const x=-12+i*6,[name,col]=CATS[i],label=tex(name,col);sign(name,x,2.9,5.2);mesh(.07,2.2,12,0x6d727a,x,1.1,-3);
  for(const side of[-1,1])for(let k=0;k<3;k++){const g=new THREE.Group();g.position.set(x+side*.45,0,-7+k*4);scene.add(g);const stock=new THREE.Group();g.add(stock);
   for(let s=0;s<3;s++){mesh(.7,.04,3.9,0xd9d9d4,0,.25+s*.7,0,g);mesh(.03,.08,3.9,0xf4f1e6,side*.37,.24+s*.7,0,g);shelfStock(i,s,side,stock)}
   for(const z of[-1.95,1.95])mesh(.05,2.2,.05,0x8b9199,side*.36,1.1,z,g);
