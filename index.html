@@ -180,8 +180,6 @@ function buildForecourt(){
  mesh(1.35,.16,.06,tex("DELIVERY","#263d3d","#f0d28a"),0,.91,2.03,van);
 }
 buildForecourt();
-// Overhead aisle signs and realistic promotional end-caps.
-for(let ai=0;ai<4;ai++){const ax=-12+ai*6,cat=CATS[ai];mesh(1.9,.08,.14,envSteel,ax,3.1,-3);mesh(1.72,.52,.12,tex("AISLE "+(ai+1)+" / "+cat[0],cat[1],"#fff",420,96),ax,3.43,-3);productDisplay(ax,-9.25,cat[0],cat[1]);productDisplay(ax,3.45,cat[0],cat[1])}
 for(const px of[-17,17]){planter(px,11,1.45);mesh(.9,.08,.9,0x776c5a,px,.62,10.1)}
 // Checkout conveyor, customer display, payment terminal and impulse-buy shelving.
 mesh(2.7,.08,.82,envRubber,8.9,1.045,9);mesh(.42,.23,.38,0x181c20,10.35,1.3,9);mesh(.19,.11,.16,new THREE.MeshStandardMaterial({color:0x4a9b81,emissive:0x164a36}),10.35,1.47,9);mesh(.52,.12,.25,0x25292c,7.55,1.18,9);mesh(1.8,.7,.55,0x535d62,8.95,.98,10.05);
@@ -201,6 +199,9 @@ const add=(o,label,use,hold=0)=>{const it={o,label,use,hold,t:0};o.userData.it=i
 const drop=o=>{scene.remove(o);items=items.filter(i=>i.o!==o)};
 // aisles
 const CATS=[['CEREAL','#c2571f'],['SOUP','#a5262a'],['DRINKS','#1d5fa8'],['SNACKS','#6b3f8f'],['BAKERY','#a5732e']],sections=[];
+// Overhead aisle signs and realistic promotional end-caps.
+for(let ai=0;ai<4;ai++){const ax=-12+ai*6,cat=CATS[ai];mesh(1.9,.08,.14,envSteel,ax,3.1,-3);mesh(1.72,.52,.12,tex("AISLE "+(ai+1)+" / "+cat[0],cat[1],"#fff",420,96),ax,3.43,-3);productDisplay(ax,-9.25,cat[0],cat[1]);productDisplay(ax,3.45,cat[0],cat[1])}
+
 function aisle(i){const x=-12+i*6,[name,col]=CATS[i],label=tex(name,col);sign(name,x,2.9,5.2);body(1.4,2.2,12,x,1.1,-3);mesh(.1,2.2,12,0x6d727a,x,1.1,-3);
  for(const side of[-1,1])for(let k=0;k<3;k++){const g=new THREE.Group();g.position.set(x+side*.45,0,-7+k*4);scene.add(g);const stock=new THREE.Group();g.add(stock);
   for(let s=0;s<3;s++){mesh(.7,.04,3.9,0xd9d9d4,0,.25+s*.7,0,g);mesh(.03,.08,3.9,0xf4f1e6,side*.37,.24+s*.7,0,g);shelfStock(i,s,side,stock)}
