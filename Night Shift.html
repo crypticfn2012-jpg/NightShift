@@ -164,7 +164,7 @@ function buildForecourt(){
  for(let k=0;k<3;k++){const frame=new THREE.Group();frame.position.set(13+k*.47,.22,13.7);trolley(frame);frame.scale.set(.45,.45,.45);scene.add(frame)}
  for(let k=0;k<5;k++){mesh(.1,.85,.1,envSteel,6.4+k*.75,.42,12.4);mesh(.12,.12,.12,0xb88a4b,6.4+k*.75,.88,12.4);if(k<4)mesh(.055,.055,.18,0x9e4640,6.78+k*.75,.78,12.4)}
  for(const px of[-18,-13,13,18]){mesh(.18,.72,.18,0x42494d,px,.36,18.6);mesh(.2,.12,.2,0xd7a74b,px,.75,18.6)}
- palmTree(-24,21,.9);palmTree(-19,31,.78);palmTree(24,21,.9);palmTree(19,31,.78);palmTree(-29,4,.72);palmTree(29,4,.72);
+ palmTree(-24,21,.9);palmTree(-19,31,.78);palmTree(24,21,.9);palmTree(19,31,.78);
  planter(-23,17,3.2);planter(23,17,3.2);planter(-23,29,3.4);planter(23,29,3.4);
  streetLamp(-21,25);streetLamp(21,25);streetLamp(-27,8);streetLamp(27,8);
  // Neighbouring low-rise buildings, giving the forecourt a visible town setting.
@@ -175,9 +175,9 @@ function buildForecourt(){
  }
  // Delivery van by the rear loading area.
  const van=new THREE.Group();van.position.set(-13,.05,-28.6);scene.add(van);
- mesh(2.3,.9,4,0x3c4c50,-13,.72,-28.6,van);mesh(2.1,.85,1.4,0x9bb1b6,-13,1.55,-29.45,van);mesh(2.18,.12,1.45,0x303c40,-13,1.12,-29.45,van);
- for(const sx of[-1,1])for(const sz of[-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.19,16),envRubber);wheel.rotation.z=Math.PI/2;wheel.position.set(-13+sx*1.15,.38,-28.6+sz*1.35);van.add(wheel)}
- mesh(1.35,.16,.06,tex("DELIVERY","#263d3d","#f0d28a"),-13,.91,-26.57,van);
+ mesh(2.3,.9,4,0x3c4c50,0,.72,0,van);mesh(2.1,.85,1.4,0x9bb1b6,0,1.55,-.85,van);mesh(2.18,.12,1.45,0x303c40,0,1.12,-.85,van);
+ for(const sx of[-1,1])for(const sz of[-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.19,16),envRubber);wheel.rotation.z=Math.PI/2;wheel.position.set(sx*1.15,.38,sz*1.35);van.add(wheel)}
+ mesh(1.35,.16,.06,tex("DELIVERY","#263d3d","#f0d28a"),0,.91,2.03,van);
 }
 buildForecourt();
 // Overhead aisle signs and realistic promotional end-caps.
