@@ -47,13 +47,13 @@ function audio(){if(AC)return AC.resume();AC=new AudioContext();master=AC.create
  [50,100].forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.03;o.connect(g);g.connect(master);o.start()})}
 function beep(f,d=.1,type='square'){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+d)}
 // --- renderer and world
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.shadowMap.enabled=true;ren.outputEncoding=THREE.sRGBEncoding;document.body.prepend(ren.domElement);ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.25;ren.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x070b18);scene.fog=new THREE.Fog(0x070b18,35,70);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.shadowMap.enabled=true;ren.outputEncoding=THREE.sRGBEncoding;document.body.prepend(ren.domElement);ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8799a0);scene.fog=new THREE.Fog(0x8799a0,95,190);
 const cam=new THREE.PerspectiveCamera(72,1,.1,100);cam.rotation.order='YXZ';
 const size=()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};size();onresize=size;
 const solidMat=new CANNON.Material(),world=new CANNON.World();world.gravity.set(0,-9.8,0);
-const hemi=new THREE.HemisphereLight(0xdfe8ff,0x443c30,.55);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff4e0,.35);sun.position.set(8,20,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-25,right:25,top:30,bottom:-30});scene.add(sun);
+const hemi=new THREE.HemisphereLight(0xe8f0f4,0x6c6558,.82);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe4bd,.72);sun.position.set(8,20,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-25,right:25,top:30,bottom:-30});scene.add(sun);
 const lamps=[];for(const x of[-10,10])for(const z of[-6,7]){const l=new THREE.PointLight(0xeef4ff,.45,22);l.position.set(x,3.8,z);scene.add(l);lamps.push(l)}
 const mats={},mat=c=>mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.7}));
 const geo=new THREE.BoxGeometry(1,1,1);
@@ -106,7 +106,7 @@ const bag=new THREE.SphereGeometry(.5,20,16);{const a=bag.attributes.position;fo
 const soft=new THREE.BoxGeometry(1,1,1,6,6,6);{const a=soft.attributes.position,n=soft.attributes.normal,v=new THREE.Vector3();for(let k=0;k<a.count;k++){v.fromBufferAttribute(a,k);v.lerp(v.clone().setLength(.55),.6);a.setXYZ(k,v.x,v.y,v.z);v.normalize();n.setXYZ(k,v.x,v.y,v.z)}}
 // ground, floor, walls
 const ground=new CANNON.Body({mass:0,shape:new CANNON.Plane()});ground.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(ground);
-mesh(70,.1,70,0x1b1d22,0,-.1,0);
+mesh(220,.1,220,0x77796f,0,-.1,0);
 const floorTex=tex('','#cfcbc0','#cfcbc0',64,64);{const g=floorTex.map.image.getContext('2d');g.strokeStyle='#9d998f';g.strokeRect(0,0,64,64)}floorTex.map.wrapS=floorTex.map.wrapT=THREE.RepeatWrapping;floorTex.map.repeat.set(40,39);floorTex.roughness=.18;floorTex.metalness=.3;
 mesh(40,.1,39,floorTex,0,-.04,-4.5);
 const wall=(x,z,w,d)=>solid(w,4,d,0xb9b4a6,x,2,z);
@@ -180,6 +180,47 @@ function buildForecourt(){
  mesh(1.35,.16,.06,tex("DELIVERY","#263d3d","#f0d28a"),0,.91,2.03,van);
 }
 buildForecourt();
+
+// A continuous town around the supermarket: pavements, road junction, shop units,
+// houses, planted verges, parked vehicles and street furniture continue beyond the lot.
+const townWall=std(0x777a78,.92),brickA=std(0x967c68,.92),brickB=std(0xaaa18e,.9),roof=std(0x42464a,.9),asphalt=std(0x34393d,.98),pavement=std(0xaaa69c,.96),wood=std(0x665044,.9);
+mesh(180,.16,18,asphalt,0,-.13,48);
+for(const z of[38,58])mesh(180,.22,3,pavement,0,-.015,z);
+for(let x=-85;x<=85;x+=12){mesh(.14,.018,5,0xe1d9bd,x,.0,48);mesh(.16,.025,.16,0xd0c7ad,x,.025,38)}
+// Side streets and junction markings.
+mesh(18,.14,130,asphalt,-55,-.13,42);mesh(18,.14,130,asphalt,55,-.13,42);
+for(const x of[-64,-46,46,64])for(let z=12;z<95;z+=12)mesh(2.5,.025,.18,0xe1d9bd,x,.0,z);
+function townBuilding(x,z,w,d,h,bodyMat,frontSign){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ mesh(w,h,d,bodyMat,0,h/2,0,g);
+ mesh(w+.35,.35,d+.35,roof,0,h+.12,0,g);
+ // front wall faces the supermarket / street (-z)
+ mesh(w*.72,h*.52,.045,envGlass,0,h*.47,-d/2-.026,g);
+ for(const wx of[-w*.36,w*.36])mesh(.12,h*.55,.12,wood,wx,h*.47,-d/2-.08,g);
+ mesh(w*.82,.14,.12,wood,0,h*.19,-d/2-.09,g);
+ if(frontSign)mesh(w*.7,.62,.12,tex(frontSign,'#354b48','#f1dfb7',480,100),0,h*.78,-d/2-.09,g);
+ for(const wx of[-w*.32,w*.32]){mesh(.55,.8,.1,wood,wx,.42,-d/2-.09,g);mesh(.44,.66,.04,envGlass,wx,.44,-d/2-.15,g)}
+ for(let k=0;k<Math.floor(w/2.8);k++){const aw=-w*.38+k*2.2;mesh(.07,.6,.07,envSteel,aw,.3,-d/2-.16,g)}
+ return g;
+}
+for(let side of[-1,1]){
+ for(let k=0;k<6;k++){
+  const x=side*(34+k*9),z=43+(k%2)*12,w=7.2+R(-.6,.7),d=8+R(-1,1),h=5.5+R(0,2.8);
+  townBuilding(x,z,w,d,h,k%2?brickA:brickB,k%3===0?'CORNER SHOP':k%3===1?'CAFE':'');
+  // side-lot garden walls and hedges
+  mesh(w+.8,.32,.35,envConcrete,x,.16,z+d/2+.5);
+  for(let q=0;q<5;q++){const bush=new THREE.Mesh(new THREE.SphereGeometry(.55,10,8),q%2?envLeaf:envLeaf2);bush.position.set(x-w*.4+q*w*.2,.72,z+d/2+1);bush.scale.set(1,.8,1.25);scene.add(bush)}
+ }
+}
+function broadleaf(x,z,scale=1){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*scale,.25*scale,3.1*scale,8),wood);trunk.position.set(x,1.55*scale,z);scene.add(trunk);
+ for(let k=0;k<5;k++){const crown=new THREE.Mesh(new THREE.SphereGeometry(1.05*scale,12,9),k%2?envLeaf:envLeaf2);crown.position.set(x+R(-.45,.45)*scale,3.45*scale+R(-.2,.4)*scale,z+R(-.45,.45)*scale);crown.scale.set(1.05,.9,1);scene.add(crown)}
+}
+for(let side of[-1,1])for(let z=37;z<100;z+=13){broadleaf(side*(31+R(0,5)),z,R(.85,1.2));streetLamp(side*29,z+4)}
+// More parked cars, road signs, bins and a bus stop to make the surroundings feel inhabited.
+for(const [x,z,c] of[[-43,45,0x647b82],[43,61,0x8a493b],[-66,78,0x59634c],[66,35,0x3c536f]])car(x,z,c);
+for(const x of[-26,26]){mesh(.18,2.8,.18,envSteel,x,1.4,37);mesh(1.2,.72,.08,tex(x<0?'BUS STOP':'20 MPH','#31545a','#f2e4bd',256,128),x,2.35,37)}
+for(const x of[-19,19]){mesh(.9,1.25,.8,0x315b45,x,.62,34);mesh(.72,.08,.62,envSteel,x,1.28,34)}
 for(const px of[-17,17]){planter(px,11,1.45);mesh(.9,.08,.9,0x776c5a,px,.62,10.1)}
 // Checkout conveyor, customer display, payment terminal and impulse-buy shelving.
 mesh(2.7,.08,.82,envRubber,8.9,1.045,9);mesh(.42,.23,.38,0x181c20,10.35,1.3,9);mesh(.19,.11,.16,new THREE.MeshStandardMaterial({color:0x4a9b81,emissive:0x164a36}),10.35,1.47,9);mesh(.52,.12,.25,0x25292c,7.55,1.18,9);mesh(1.8,.7,.55,0x535d62,8.95,.98,10.05);
@@ -358,38 +399,26 @@ function talk(n,mood='ask'){if(!AC||!save.vol)return;const dx=n.g.position.x-cam
  n.talk=t-AC.currentTime}
 
 function humanTalk(n,mood='ask'){
- if(!AC||!save.vol)return;
- const dx=n.g.position.x-cam.position.x,dz=n.g.position.z-cam.position.z,dist=Math.hypot(dx,dz);if(dist>22)return;
- // Use an installed natural voice for made-up syllables; never speak scripted English dialogue.
- const starts=['m','b','d','g','l','w','n','v','h','y','sh','br','gr','mm'],vowels=['uh','ah','ee','oh','oo','eh','ay','ow'],ends=['m','n','ng','l','r','','',''];
- const word=()=>pick(starts)+pick(vowels)+pick(ends);
- const count=mood==='angry'?5+(Math.random()*3|0):mood==='happy'?2+(Math.random()*2|0):3+(Math.random()*3|0);
- const phrase=(mood==='happy'?pick(['oh, ','mm, ','ah, ']):mood==='angry'?pick(['uh! ','mm-ba! ','nah! ']):pick(['mm, ','uh, ','oh, ']))+Array.from({length:count},word).join(' ')+(mood==='ask'?'?':mood==='angry'?'!':'.');
- if(typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'&&!speechSynthesis.speaking){
-  const voices=speechSynthesis.getVoices(),english=voices.filter(v=>/^en(-|_)/i.test(v.lang));
-  const preferred=english.find(v=>/natural|neural|google uk|sonia|ryan|libby|aria/i.test(v.name))||english.find(v=>/en-GB/i.test(v.lang))||english[0];
-  if(preferred){const u=new SpeechSynthesisUtterance(phrase);u.voice=preferred;u.lang=preferred.lang||'en-GB';u.rate=mood==='angry'?1.08:R(.88,1.02);u.pitch=Math.max(.72,Math.min(1.45,(n.voice||170)/170+(mood==='happy'?.08:mood==='sad'?-.08:0)));u.volume=Math.max(.12,Math.min(.8,save.vol*.72/(1+dist*.18)));speechSynthesis.speak(u);n.talk=phrase.length*.045+count*.08;return}
- }
- // Offline fallback: voiced formants, gentle pitch movement and soft consonant noise.
- const out=AC.createGain();out.gain.value=.62/(1+dist*.22);
- if(AC.createStereoPanner){const pan=AC.createStereoPanner();pan.pan.value=Math.max(-.85,Math.min(.85,(dx*Math.cos(yaw)-dz*Math.sin(yaw))/(dist||1)));out.connect(pan);pan.connect(master)}else out.connect(master);
- const forms=[[520,1120,2450],[730,1090,2440],[350,950,2200],[490,1450,2500],[400,850,2250],[610,1680,2700],[680,1300,2500],[570,950,2200]],base=(n.voice||155)*(.94+Math.random()*.12);let t=AC.currentTime+.015;
- let noise=humanTalk.noise;if(!noise){noise=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;humanTalk.noise=noise}
- for(let k=0;k<count;k++){
-  const d=R(.085,.155)*(mood==='sad'?1.35:1),v=forms[Math.random()*forms.length|0],rise=mood==='ask'?1.14:mood==='angry'?.88:1.05,src=AC.createOscillator(),env=AC.createGain();
-  src.type='sawtooth';src.frequency.setValueAtTime(base*R(.91,1.08),t);src.frequency.exponentialRampToValueAtTime(base*rise*R(.95,1.05),t+d*.8);
-  env.gain.setValueAtTime(.001,t);env.gain.linearRampToValueAtTime(mood==='angry'?.14:.095,t+.018);env.gain.setValueAtTime(mood==='sad'?.055:.075,t+d*.55);env.gain.exponentialRampToValueAtTime(.001,t+d);
-  const weights=[.62,.32,.12];
-  for(let q=0;q<3;q++){const filter=AC.createBiquadFilter(),gain=AC.createGain();filter.type='bandpass';filter.frequency.setValueAtTime(v[q],t);filter.frequency.linearRampToValueAtTime(v[q]*R(.94,1.06),t+d);filter.Q.value=q===0?5.5:7;gain.gain.value=weights[q];src.connect(filter);filter.connect(gain);gain.connect(env)}
-  env.connect(out);src.start(t);src.stop(t+d+.01);
-  if(Math.random()<.8){const ns=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();ns.buffer=noise;nf.type='bandpass';nf.frequency.value=R(1100,3100);nf.Q.value=1.2;ng.gain.setValueAtTime(.001,t);ng.gain.linearRampToValueAtTime(.025,t+.012);ng.gain.exponentialRampToValueAtTime(.001,t+.055);ns.connect(nf);nf.connect(ng);ng.connect(out);ns.start(t);ns.stop(t+.06)}
-  t+=d+R(.018,.05);
- }
- n.talk=t-AC.currentTime;
+ if(!AC||!save.vol||typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return;
+ const dx=n.g.position.x-cam.position.x,dz=n.g.position.z-cam.position.z,dist=Math.hypot(dx,dz);if(dist>18||n.talking)return;
+ // Customers use short, context-aware lines instead of random invented syllables.
+ const lines={
+  ask:['Excuse me, could you help me?','Do you know where I can find that?','Sorry, where is the cereal aisle?','Thanks, I was just looking for something.'],
+  angry:['Honestly, this is taking ages.','Could someone help me over here, please?','I have been waiting for quite a while.'],
+  happy:['Lovely, thank you very much.','Brilliant, cheers.','That is perfect, thanks.','Have a good evening.'],
+  sneaky:['Right, nobody is looking.','Just keep walking.'],
+  sad:['Oh, never mind.','I will leave it, then.']
+ };
+ const phrase=pick(lines[mood]||lines.ask),voices=speechSynthesis.getVoices(),english=voices.filter(v=>/^en(-|_)/i.test(v.lang));
+ const voice=english.find(v=>/en-GB/i.test(v.lang)&&/natural|online|neural/i.test(v.name))||english.find(v=>/en-GB/i.test(v.lang))||english[0];
+ if(!voice)return;
+ const utterance=new SpeechSynthesisUtterance(phrase);utterance.voice=voice;utterance.lang=voice.lang||'en-GB';
+ utterance.rate=mood==='angry'?1.02:R(.94,1.02);utterance.pitch=Math.max(.82,Math.min(1.18,(n.voice||170)/170));utterance.volume=Math.max(.08,Math.min(.55,save.vol*.5/(1+dist*.22)));
+ n.talking=true;utterance.onend=utterance.onerror=()=>{n.talking=false};speechSynthesis.speak(utterance);n.talk=phrase.length*.055;
 }
 talk=humanTalk;
 
-function chatter(n,dt){n.talk=Math.max(0,(n.talk||0)-dt);const mood=n.angry?'angry':n.lost&&n.follow===undefined&&!n.gone?'ask':null;if(mood&&(n.wait=(n.wait??.5)-dt)<0){talk(n,mood);n.wait=mood=='angry'?R(1,1.8):R(4,7)}else if(!mood&&n.ambient&&(n.chatWait=(n.chatWait??R(1,5))-dt)<0){talk(n,pick(['ask','happy']));n.chatWait=R(7,13)}}
+function chatter(n,dt){n.talk=Math.max(0,(n.talk||0)-dt);const mood=n.angry?'angry':n.lost&&n.follow===undefined&&!n.gone?'ask':null;if(mood&&(n.wait=(n.wait??.5)-dt)<0){talk(n,mood);n.wait=mood=='angry'?R(3,5):R(7,12)}else if(!mood&&n.ambient&&(n.chatWait=(n.chatWait??R(3,9))-dt)<0){talk(n,pick(['ask','happy']));n.chatWait=R(12,22)}}
 // --- loop
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05);last=now;
